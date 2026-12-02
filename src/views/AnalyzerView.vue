@@ -163,7 +163,7 @@ const AnalysisTree = defineAsyncComponent(() => import('@/components/AnalysisTre
 const AnalysisTable = defineAsyncComponent(() => import('@/components/AnalysisTable.vue'))
 
 const analysisStore = useAnalysisStore()
-const inputContentStore = useInputContentStore()
+const { inputContent } = storeToRefs(useInputContentStore())
 const {
   appName,
   error,
@@ -182,7 +182,10 @@ const viewModes: { label: string; value: AnalysisViewMode; icon: string }[] = [
   { label: 'Table', value: 'table', icon: 'i-lucide-table' },
 ]
 
+/** Shows the sample in the paste box too, unless the user typed there while it loaded. */
 const loadSample = async () => {
-  await analysisStore.analyzeSample(await inputContentStore.loadSample())
+  const before = inputContent.value
+  const sample = await analysisStore.analyzeSample()
+  if (sample && inputContent.value === before) inputContent.value = sample
 }
 </script>

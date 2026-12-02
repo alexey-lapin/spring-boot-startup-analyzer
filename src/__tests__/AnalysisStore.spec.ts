@@ -51,6 +51,53 @@ describe('analysis store', () => {
     vi.unstubAllGlobals()
   })
 
+  it('loads the bundled sample', async () => {
+    const store = useAnalysisStore()
+    expect(await store.analyzeSample()).toContain('"timeline"')
+    expect(store.hasData).toBe(true)
+  })
+
+  describe('only the latest attempt publishes', () => {
+    const deferred = () => {
+      let resolve!: (text: string) => void
+      let reject!: (error: Error) => void
+      const promise = new Promise<string>((res, rej) => ((resolve = res), (reject = rej)))
+      return { promise, resolve, reject }
+    }
+    const readFile = (text: Promise<string>) => ({ text: () => text }) as File
+
+    it('ignores a response that arrives after clear', async () => {
+      const store = useAnalysisStore()
+      const pending = deferred()
+      const analysis = store.analyzeFromFile(readFile(pending.promise))
+      store.clear()
+      pending.resolve(payload)
+      expect(await analysis).toBeUndefined()
+      expect(store.status).toBe('idle')
+    })
+
+    it('keeps a newer validation error over an older success', async () => {
+      const store = useAnalysisStore()
+      const pending = deferred()
+      const analysis = store.analyzeFromFile(readFile(pending.promise))
+      await store.analyzeFromText(' ')
+      pending.resolve(payload)
+      await analysis
+      expect(store.error).toBe('Content is empty')
+    })
+
+    it('keeps a newer success over an older failure', async () => {
+      const store = useAnalysisStore()
+      const pending = deferred()
+      const analysis = store.analyzeFromFile(readFile(pending.promise))
+      await store.analyzeFromText(payload)
+      pending.reject(new Error('stale'))
+      await analysis
+      expect(store.status).toBe('ready')
+      expect(store.error).toBeNull()
+    })
+  })
+
   it('resets the view mode on clear', async () => {
     const store = useAnalysisStore()
     await store.analyzeFromText(payload)
