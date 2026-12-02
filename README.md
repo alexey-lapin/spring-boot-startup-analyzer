@@ -30,21 +30,24 @@ Analyze Spring Boot Actuator `/actuator/startup` payloads directly in your brows
     - **Endpoint:** fetch data directly from `/actuator/startup` (configure CORS if calling a remote server).
     - **File:** upload a saved JSON response.
     - **Paste:** paste JSON directly into the text editor.
-    - **Sample:** click _Load sample data_ to explore instantly.
-3. Switch between the Summary, Tree, or Table tabs to explore the trace.
+    - **Sample:** click _Load Sample_ to explore instantly.
+3. Switch between the Summary, Tree, and Table views to explore the trace.
 
 > ℹ️ Need CORS for remote URLs? See the Usage tab inside the app for Spring configuration snippets.
 
 ## Local Development
 
 ```bash
-npm install
-npm run dev
-npm run test:unit
-npm run build
+npm ci
+npm run dev           # dev server
+npm run lint          # ESLint (lint:fix to fix)
+npm run format:check  # Prettier (format to fix)
+npm run test:unit     # Vitest
+npm run build         # type-check + production build
+npx playwright install chromium && npm run test:e2e  # browser tests
 ```
 
-Prerequisites: Node 20+ (or 22 LTS) and npm.
+Prerequisites: Node 22.22.2+, 24.15.0+ or 26+, and npm.
 
 ## Docker Image
 
@@ -54,7 +57,7 @@ Images are published to GitHub Container Registry (GHCR):
 docker run -d --name sbsa -p 8080:80 ghcr.io/alexey-lapin/spring-boot-startup-analyzer:latest
 ```
 
-To run behind a reverse proxy with a custom base path:
+To run behind a reverse proxy with a custom base path (the proxy must strip the prefix before forwarding):
 
 ```bash
 docker run -d --name sbsa -p 8080:80 \
@@ -65,6 +68,7 @@ docker run -d --name sbsa -p 8080:80 \
 ## For Maintainers
 
 **Deployment & Release:**
-- Tagged commits trigger GitHub Actions to build, type-check, and deploy to GitHub Pages.
+- Every push and pull request runs lint, format check, type-check, build, unit and browser tests.
+- Tagged commits (`v*.*.*`) then deploy to GitHub Pages.
 - Multi-arch Docker images are published to `ghcr.io/alexey-lapin/spring-boot-startup-analyzer`.
 - Releases are created automatically with generated notes.
