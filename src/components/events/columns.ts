@@ -60,7 +60,6 @@ export const eventColumns = <T>(toEvent: (row: T) => Event): TableColumn<T>[] =>
     id: 'id',
     accessorFn: (row) => toEvent(row).id,
     ...sortable<T>('Id'),
-    filterFn: 'equals',
     meta: { class: { th: 'w-[6%]' } },
   },
   {

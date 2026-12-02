@@ -1,9 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:base",
-    "schedule:daily",
-    ":semanticPrefixChore",
-    ":label(chore)"
+  "extends": ["config:recommended", "schedule:daily", ":semanticPrefixChore", ":label(chore)"],
+  "packageRules": [
+    {
+      "description": "Follow the majors Nuxt UI depends on, so the bundle keeps one copy",
+      "matchPackageNames": ["@vueuse/core", "@tanstack/vue-table"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "typescript-eslint has to support the TypeScript major first",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "groupName": "vite",
+      "matchPackageNames": ["vite", "@vitejs/plugin-vue", "vitest"]
+    }
   ]
 }
