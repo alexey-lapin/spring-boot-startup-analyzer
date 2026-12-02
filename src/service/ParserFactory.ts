@@ -17,7 +17,10 @@ export default class ParserFactory {
         if (firstEvent.startTime) {
           const startTime = firstEvent.startTime
 
-          if (typeof startTime === 'string' && (startTime.includes('T') || startTime.includes('Z'))) {
+          if (
+            typeof startTime === 'string' &&
+            (startTime.includes('T') || startTime.includes('Z'))
+          ) {
             return new DefaultParser()
           }
 
