@@ -1,29 +1,30 @@
 <template>
-  <FileUpload
-    mode="basic"
-    choose-label="Analyze File"
-    choose-icon="pi pi-upload"
-    accept="application/json"
-    :auto="true"
-    :custom-upload="true"
-    :disabled="isLoading"
-    @uploader="uploader"
+  <UButton
+    label="Analyze File"
+    icon="i-lucide-upload"
+    :loading="isLoading"
+    class="mt-auto self-start"
+    @click="open()"
   />
 </template>
 
 <script setup lang="ts">
-import FileUpload from 'primevue/fileupload'
-import type { FileUploadUploaderEvent } from 'primevue/fileupload'
 import { storeToRefs } from 'pinia'
 import { useAnalysisStore } from '@/store/AnalysisStore'
+import { useFileDialog } from '@vueuse/core'
 
 const analysisStore = useAnalysisStore()
 const { isLoading } = storeToRefs(analysisStore)
 
-const uploader = (event: FileUploadUploaderEvent): void => {
-  const file = Array.isArray(event.files) ? event.files[0] : event.files
-  if (file) {
-    analysisStore.analyzeFromFile(file)
-  }
-}
+// `reset` clears the selection, so picking the same file again (e.g. after fixing it) re-analyzes.
+const { open, onChange } = useFileDialog({
+  accept: 'application/json,.json',
+  multiple: false,
+  reset: true,
+})
+
+onChange((files) => {
+  const file = files?.[0]
+  if (file) analysisStore.analyzeFromFile(file)
+})
 </script>
