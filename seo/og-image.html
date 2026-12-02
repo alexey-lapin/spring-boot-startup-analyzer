@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;background:#09090b;color:#fafafa;font-family:-apple-system,"SF Pro Display","Inter",system-ui,sans-serif;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+body:after{content:"";position:absolute;right:-180px;top:-180px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.22),transparent 65%)}
+.brand{display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600;color:#a3e635}
+h1{font-size:76px;line-height:1.05;font-weight:700;letter-spacing:-1.5px;margin-top:28px}
+p{font-size:32px;color:#a1a1aa;margin-top:20px}
+code{font-family:"SF Mono",ui-monospace,monospace;color:#d4d4d8;background:#27272a;padding:2px 10px;border-radius:8px}
+.bars{display:flex;flex-direction:column;gap:14px;width:760px}
+.row{display:flex;align-items:center;gap:18px;font-size:22px;color:#d4d4d8;font-family:"SF Mono",ui-monospace,monospace}
+.row span{width:300px}
+.track{flex:1;height:12px;border-radius:6px;background:#27272a;overflow:hidden}
+.fill{height:100%;background:#a3e635;border-radius:6px}
+</style></head><body>
+<div>
+  <div class="brand"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>Spring Boot Startup Analyzer</div>
+  <h1>Find what slows down<br>your Spring Boot startup</h1>
+  <p>Visualize <code>/actuator/startup</code> in your browser. No upload.</p>
+</div>
+<div class="bars">
+  <div class="row"><span>context.refresh</span><div class="track"><div class="fill" style="width:89%"></div></div></div>
+  <div class="row"><span>config-classes.parse</span><div class="track"><div class="fill" style="width:31%"></div></div></div>
+  <div class="row"><span>beans.instantiate</span><div class="track"><div class="fill" style="width:12%"></div></div></div>
+</div>
+</body></html>

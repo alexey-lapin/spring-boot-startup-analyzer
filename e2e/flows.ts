@@ -7,7 +7,7 @@ export const sampleJson = readFileSync(samplePath, 'utf8')
 export const sampleStepCount = JSON.parse(sampleJson).timeline.events.length as number
 
 export const homeHeading = (page: Page) =>
-  page.getByRole('heading', { name: 'Choose how you want to analyze' })
+  page.getByRole('heading', { name: 'Analyze your Spring Boot startup' })
 export const summaryHeading = (page: Page) =>
   page.getByRole('heading', { name: 'Top 10 slowest startup steps' })
 export const errorHeading = (page: Page) =>

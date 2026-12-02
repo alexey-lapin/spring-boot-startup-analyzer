@@ -32,6 +32,7 @@ jobs:
       - run: npm run format:check
       - run: npm run build
       - run: npm run test:unit -- --run
+      - run: npm run build:pages && node scripts/check-pages.mjs
 
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
@@ -57,15 +58,14 @@ jobs:
 
       - run: npm ci
 
-      - name: Build for GitHub Pages
-        env:
-          VITE_APP_PUBLIC_PATH: /spring-boot-startup-analyzer
-          VITE_APP_HISTORY: hash
-        run: npm run build-only
+      - name: Prerender for GitHub Pages
+        run: npm run build:pages
+
+      - run: node scripts/check-pages.mjs
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: dist-pages
 
   deploy:
     needs: pages

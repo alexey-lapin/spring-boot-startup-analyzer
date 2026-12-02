@@ -17,12 +17,14 @@
     "format": "prettier --write src/ e2e/",
     "test:e2e": "playwright test",
     "lint:fix": "eslint . --fix --cache",
-    "format:check": "prettier --check src/ e2e/"
+    "format:check": "prettier --check src/ e2e/",
+    "build:pages": "vite-ssg build --mode pages"
   },
   "dependencies": {
     "@iconify/vue": "^5.0.5",
     "@nuxt/ui": "^4.13.1",
     "@tanstack/vue-table": "^8.21.3",
+    "@unhead/vue": "^3.5.5",
     "@vueuse/core": "^14.4.0",
     "dayjs": "^1.11.23",
     "pinia": "^4.1.0",
@@ -51,6 +53,7 @@
     "typescript": "~6.0.3",
     "vite": "^8.4.1",
     "vite-plugin-vue-devtools": "^8.2.1",
+    "vite-ssg": "^29.0.0",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14"
   }

@@ -65,7 +65,17 @@ docker run -d --name sbsa -p 8080:80 \
   ghcr.io/alexey-lapin/spring-boot-startup-analyzer:latest
 ```
 
+To keep a public self-hosted copy out of search results, have the reverse proxy add
+`X-Robots-Tag: noindex`. Use access control for internal deployments.
+
 ## For Maintainers
+
+**Two builds:**
+- `npm run build` is the single-page app used by Docker and `npm run dev`.
+- `npm run build:pages` (mode `pages`, `.env.pages`) prerenders `/` and `/usage/` with vite-ssg for
+  GitHub Pages and adds what only the public site needs: canonical URLs, social card
+  (`seo/og-image.png`, source `seo/og-image.html`), structured data, `sitemap.xml` and `llms.txt`.
+  `node scripts/check-pages.mjs` verifies the output.
 
 **Deployment & Release:**
 - Every push and pull request runs lint, format check, type-check, build, unit and browser tests.
