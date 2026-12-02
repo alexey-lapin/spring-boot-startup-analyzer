@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+:root {
+  /* Wide container: the tree and table views benefit from every pixel. */
+  --ui-container: 114rem;
+  /* Lime 500 reads at ~2:1 on white; 700 meets WCAG AA for text and for white-on-lime buttons. */
+  --ui-primary: var(--ui-color-primary-700);
+}
+
+.dark {
+  --ui-primary: var(--ui-color-primary-400);
+}
+
+/* Tailwind 4 resets buttons to the default cursor; keep the pointer on clickable controls. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@supports (scrollbar-gutter: stable) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}

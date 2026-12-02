@@ -14,24 +14,26 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix --cache",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/ e2e/",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@primeuix/themes": "^1.2.5",
-    "@tailwindcss/vite": "^4.3.5",
+    "@iconify/vue": "^5.0.5",
+    "@nuxt/ui": "^4.13.1",
+    "@tanstack/vue-table": "^8.21.3",
     "@types/prismjs": "^1.26.5",
     "@vueuse/core": "^14.4.0",
     "dayjs": "^1.11.23",
     "pinia": "^4.1.0",
-    "primeicons": "^7.0.0",
-    "primevue": "^4.4.1",
     "prismjs": "^1.30.0",
     "tailwindcss": "^4.3.5",
-    "tailwindcss-primeui": "^0.6.1",
     "vue": "^3.5.46",
     "vue-router": "^5.6.0"
   },
   "devDependencies": {
+    "@iconify-json/lucide": "^1.2.162",
+    "@iconify-json/simple-icons": "^1.2.105",
+    "@playwright/test": "^1.64.1",
     "@tsconfig/node24": "^24.0.6",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^24.12.0",

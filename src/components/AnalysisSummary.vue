@@ -1,239 +1,122 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-      <div
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-4 shadow-sm"
+      <UCard
+        v-for="stat in stats"
+        :key="stat.label"
+        :ui="{ body: 'sm:p-4' }"
       >
-        <p class="text-sm text-surface-500 dark:text-surface-400">Total Duration</p>
-        <p class="text-2xl font-semibold tracking-tight">{{ formatMs(totalDurationMs) }}</p>
-      </div>
-      <div
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-4 shadow-sm"
-      >
-        <p class="text-sm text-surface-500 dark:text-surface-400">Startup Steps</p>
-        <p class="text-2xl font-semibold tracking-tight">{{ totalSteps }}</p>
-        <p class="text-xs text-surface-400">{{ formatMs(avgStepDuration) }} avg per step</p>
-      </div>
-      <div
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-4 shadow-sm"
-      >
-        <p class="text-sm text-surface-500 dark:text-surface-400">Config Parse</p>
-        <p class="text-2xl font-semibold tracking-tight">{{ parseClassCount ?? '—' }}</p>
-        <p class="text-xs text-surface-400">Configuration classes processed.</p>
-      </div>
-      <div
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-4 shadow-sm"
-      >
-        <p class="text-sm text-surface-500 dark:text-surface-400">Config Enhance</p>
-        <p class="text-2xl font-semibold tracking-tight">{{ enhanceClassCount ?? '—' }}</p>
-        <p class="text-xs text-surface-400">Classes proxied via CGLIB.</p>
-      </div>
-      <div
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-4 shadow-sm"
-      >
-        <p class="text-sm text-surface-500 dark:text-surface-400">Bean Instantiations</p>
-        <p class="text-2xl font-semibold tracking-tight">{{ beanCount }}</p>
-        <p class="text-xs text-surface-400">{{ slowBeanCount }} ≥ {{ beanThreshold }} ms</p>
-      </div>
+        <p class="text-sm text-muted">{{ stat.label }}</p>
+        <p class="text-2xl font-semibold tracking-tight text-highlighted">{{ stat.value }}</p>
+        <p
+          v-if="stat.hint"
+          class="text-xs text-dimmed"
+        >
+          {{ stat.hint }}
+        </p>
+      </UCard>
     </section>
 
-    <section class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <article
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-5 shadow-sm"
-      >
-        <header class="mb-3 flex items-center justify-between">
-          <div>
-            <p class="text-sm text-surface-500 dark:text-surface-400">Top Startup Phases</p>
-            <h2 class="text-xl font-semibold">Where time is spent</h2>
-            <p class="text-xs text-surface-500 dark:text-surface-400">
-              Uses cumulative time (duration field).
-            </p>
+    <section :class="[cardRow, 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]']">
+      <UCard :class="subgridCard">
+        <template #header>
+          <div class="flex flex-wrap items-end justify-between gap-x-4">
+            <SectionHeading
+              eyebrow="Top Startup Phases"
+              title="Where time is spent"
+            />
+            <p class="text-xs text-muted">Cumulative time (duration field)</p>
           </div>
-          <span class="text-xs text-surface-500 dark:text-surface-400"
-            >Share of total duration</span
-          >
-        </header>
+        </template>
         <ul class="space-y-3">
           <li
             v-for="phase in topPhases"
             :key="phase.id"
             class="space-y-1"
           >
-            <div class="flex items-center justify-between text-sm">
-              <p class="font-medium">{{ phase.name }}</p>
-              <span class="text-surface-500 dark:text-surface-400">
+            <div class="flex items-center justify-between gap-4 text-sm">
+              <p class="truncate font-medium">{{ phase.name }}</p>
+              <span class="shrink-0 text-muted">
                 {{ formatMs(phase.duration) }} · {{ formatPercent(phase.share) }}
               </span>
             </div>
-            <div class="h-2 rounded-full bg-surface-200 dark:bg-surface-800">
-              <div
-                class="h-full rounded-full bg-primary"
-                :style="{ width: formatBarWidth(phase.share) }"
-              ></div>
-            </div>
-          </li>
-          <li
-            v-if="!topPhases.length"
-            class="text-sm text-surface-500 dark:text-surface-400"
-          >
-            No phases detected; provide startup data to see the breakdown.
+            <UProgress
+              :model-value="Math.max(phase.share * 100, 2)"
+              size="sm"
+              :aria-label="`${phase.name} share of total duration`"
+            />
           </li>
         </ul>
-      </article>
+      </UCard>
 
-      <article
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-5 shadow-sm"
-      >
-        <header class="mb-3">
-          <p class="text-sm text-surface-500 dark:text-surface-400">Insights</p>
-          <h2 class="text-xl font-semibold">Quick takeaways</h2>
-        </header>
+      <UCard :class="subgridCard">
+        <template #header>
+          <SectionHeading
+            eyebrow="Insights"
+            title="Quick takeaways"
+          />
+        </template>
         <ul class="space-y-3 text-sm">
           <li
-            v-for="(item, index) in insights"
-            :key="index"
+            v-for="insight in insights"
+            :key="insight"
             class="flex gap-2"
           >
             <span class="text-primary">•</span>
-            <span>{{ item }}</span>
-          </li>
-          <li
-            v-if="!insights.length"
-            class="text-surface-500 dark:text-surface-400"
-          >
-            Load a trace to generate data-driven insights.
+            <span>{{ insight }}</span>
           </li>
         </ul>
-      </article>
+      </UCard>
     </section>
 
-    <section class="grid gap-4 lg:grid-cols-2">
-      <article
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-5 shadow-sm"
+    <section :class="[cardRow, 'lg:grid-cols-2']">
+      <UCard
+        :class="subgridCard"
+        :ui="{ body: 'p-0 sm:p-0' }"
       >
-        <header class="mb-3">
-          <p class="text-sm text-surface-500 dark:text-surface-400">Bottlenecks</p>
-          <h2 class="text-xl font-semibold">Top 10 slowest startup steps</h2>
-          <p class="text-xs text-surface-500 dark:text-surface-400">
-            Self time for each step only.
-          </p>
-        </header>
-        <div class="overflow-auto rounded-lg border border-surface-100 dark:border-surface-800">
-          <table class="table-fixed w-full text-sm">
-            <thead class="text-xs uppercase tracking-wide text-surface-500 dark:text-surface-400">
-              <tr class="bg-surface-50 dark:bg-surface-900/40">
-                <th class="w-1/12 py-2 pl-3 pr-2 text-left">ID</th>
-                <th class="w-8/12 py-2 pr-2 text-left">Step</th>
-                <th class="w-2/12 py-2 pr-2 text-left">Duration</th>
-                <th class="w-1/12 py-2 pr-3 text-right">Share</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="step in topSteps"
-                :key="step.id"
-                class="border-t border-surface-200 dark:border-surface-800"
-              >
-                <td class="py-2 pl-3 pr-2 font-mono text-xs text-surface-500">{{ step.id }}</td>
-                <td class="py-2 pr-2 font-medium text-surface-900 dark:text-surface-100">
-                  <div
-                    class="overflow-clip text-ellipsis truncate hover:break-all hover:overflow-visible hover:whitespace-normal"
-                  >
-                    <span :title="step.name">
-                      {{ step.name }}
-                    </span>
-                  </div>
-                </td>
-                <td class="py-2 pr-2">{{ formatMs(step.duration) }}</td>
-                <td class="py-2 pr-3 text-right">
-                  {{ formatPercent(step.duration / totalDurationMs) }}
-                </td>
-              </tr>
-              <tr v-if="!topSteps.length">
-                <td
-                  class="py-4 text-center text-surface-500 dark:text-surface-400"
-                  colspan="4"
-                >
-                  Waiting for analysis data.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
+        <template #header>
+          <SectionHeading
+            eyebrow="Bottlenecks"
+            title="Top 10 slowest startup steps"
+            description="Self time for each step only."
+          />
+        </template>
+        <UTable
+          :data="topSteps"
+          :columns="stepColumns"
+          empty="Waiting for analysis data."
+          :ui="tableUi"
+        />
+      </UCard>
 
-      <article
-        class="rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-5 shadow-sm"
+      <UCard
+        :class="subgridCard"
+        :ui="{ body: 'p-0 sm:p-0' }"
       >
-        <header class="mb-3">
-          <p class="text-sm text-surface-500 dark:text-surface-400">Bean Hotspots</p>
-          <h2 class="text-xl font-semibold">
-            Top 10 bean instantiations above {{ beanThreshold }} ms
-          </h2>
-          <p class="text-xs text-surface-500 dark:text-surface-400">
-            Self time for each bean instantiation call.
-          </p>
-        </header>
-        <div class="overflow-auto rounded-lg border border-surface-100 dark:border-surface-800">
-          <table class="table-fixed w-full text-sm">
-            <thead class="text-xs uppercase tracking-wide text-surface-500 dark:text-surface-400">
-              <tr class="bg-surface-50 dark:bg-surface-900/40">
-                <th class="w-1/12 py-2 pl-3 pr-2 text-left">Id</th>
-                <th class="w-6/12 py-2 pl-3 pr-2 text-left">Bean</th>
-                <th class="w-2/12 py-2 pr-2 text-left">Step</th>
-                <th class="w-2/12 py-2 pr-2 text-left">Duration</th>
-                <th class="w-1/12 py-2 pr-3 text-right">Share</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="bean in topBeanHotspots"
-                :key="bean.id"
-                class="border-t border-surface-200 dark:border-surface-800"
-              >
-                <td class="py-2 pl-3 pr-2 font-mono text-xs text-surface-500">{{ bean.id }}</td>
-                <td class="py-2 pl-3 pr-2 font-medium text-surface-900 dark:text-surface-100">
-                  <div
-                    class="overflow-clip text-ellipsis truncate hover:break-all hover:overflow-visible hover:whitespace-normal"
-                  >
-                    <span :title="bean.beanName ?? 'Unnamed bean'">
-                      {{ bean.beanName ?? 'Unnamed bean' }}
-                    </span>
-                  </div>
-                </td>
-                <td class="py-2 pr-2">
-                  <div
-                    class="overflow-clip text-ellipsis truncate hover:break-all hover:overflow-visible hover:whitespace-normal"
-                  >
-                    <span :title="bean.formattedStep">
-                      {{ bean.formattedStep }}
-                    </span>
-                  </div>
-                </td>
-                <td class="py-2 pr-2">{{ formatMs(bean.duration) }}</td>
-                <td class="py-2 pr-3 text-right">
-                  {{ formatPercent(bean.duration / totalDurationMs) }}
-                </td>
-              </tr>
-              <tr v-if="!topBeanHotspots.length">
-                <td
-                  class="py-4 text-center text-surface-500 dark:text-surface-400"
-                  colspan="4"
-                >
-                  No bean instantiations exceeded {{ beanThreshold }} ms.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
+        <template #header>
+          <SectionHeading
+            eyebrow="Bean Hotspots"
+            :title="`Top 10 bean instantiations above ${BEAN_THRESHOLD_MS} ms`"
+            description="Self time for each bean instantiation call."
+          />
+        </template>
+        <UTable
+          :data="topBeans"
+          :columns="beanColumns"
+          :empty="`No bean instantiations exceeded ${BEAN_THRESHOLD_MS} ms.`"
+          :ui="tableUi"
+        />
+      </UCard>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
+import { formatMs, formatPercent } from '@/utils/format'
 import type DataNode from '@/model/DataNode'
 import type Event from '@/model/Event'
+import SectionHeading from '@/components/SectionHeading.vue'
+import type { TableColumn } from '@nuxt/ui'
 import { computed } from 'vue'
 
 const props = defineProps<{
@@ -242,119 +125,142 @@ const props = defineProps<{
   totalDuration: number
 }>()
 
-const beanThreshold = 10
+const BEAN_THRESHOLD_MS = 10
 
-const getMaxTagValueForStep = (stepName: string, tagKey: string) => {
-  let max: number | null = null
-  props.events.forEach((event) => {
-    if (event.name !== stepName) {
-      return
-    }
-    event.tags.forEach((tag) => {
-      if (tag.key === tagKey) {
-        const value = Number(tag.value)
-        if (!Number.isNaN(value)) {
-          max = max === null ? value : Math.max(max, value)
-        }
-      }
-    })
-  })
-  return max
+// Cards side by side share header and body rows (subgrid), so their headers line up.
+const cardRow = 'grid gap-4 lg:grid-rows-[auto_1fr] lg:gap-y-0'
+const subgridCard = 'lg:row-span-2 lg:grid lg:grid-rows-subgrid'
+
+const tableUi = {
+  base: 'w-full table-fixed',
+  th: 'py-2 text-xs uppercase tracking-wide',
+  td: 'py-2 truncate text-default hover:whitespace-normal hover:break-all',
 }
 
-const totalDurationMs = computed(() => props.totalDuration)
-const totalSteps = computed(() => props.events.length)
-const avgStepDuration = computed(() =>
-  totalSteps.value === 0 ? 0 : totalDurationMs.value / totalSteps.value,
-)
+const byDurationDesc = (a: { duration: number }, b: { duration: number }) => b.duration - a.duration
 
-const topSteps = computed(() =>
-  [...props.events]
-    .sort((a, b) => b.duration - a.duration)
-    .slice(0, 10)
-    .map((item) => ({ ...item })),
-)
+const share = (value: number) => (props.totalDuration === 0 ? 0 : value / props.totalDuration)
 
-const rootPhases = computed(() =>
-  props.nodes.map((node) => ({
-    id: node.data.id,
-    name: node.data.name,
-    duration: node.data.summary,
-    share: totalDurationMs.value === 0 ? 0 : node.data.summary / totalDurationMs.value,
-  })),
-)
+/** Largest numeric value of `tagKey` across all events named `stepName`, or null when absent. */
+const maxTagValue = (stepName: string, tagKey: string) => {
+  const values = props.events
+    .filter((event) => event.name === stepName)
+    .flatMap((event) => event.tags.filter((tag) => tag.key === tagKey))
+    .map((tag) => Number(tag.value))
+    .filter((value) => !Number.isNaN(value))
+  return values.length ? Math.max(...values) : null
+}
 
-const topPhases = computed(() =>
-  [...rootPhases.value].sort((a, b) => b.duration - a.duration).slice(0, 5),
+const parseClassCount = computed(() =>
+  maxTagValue('spring.context.config-classes.parse', 'classCount'),
+)
+const enhanceClassCount = computed(() =>
+  maxTagValue('spring.context.config-classes.enhance', 'classCount'),
 )
 
 const beanEvents = computed(() =>
   props.events.filter((event) => event.name.startsWith('spring.beans.')),
 )
-
-const beanCount = computed(() => beanEvents.value.length)
-
 const slowBeanEvents = computed(() =>
-  beanEvents.value.filter((event) => event.duration >= beanThreshold),
+  beanEvents.value.filter((event) => event.duration >= BEAN_THRESHOLD_MS),
 )
 
-const slowBeanCount = computed(() => slowBeanEvents.value.length)
+const topSteps = computed(() => [...props.events].sort(byDurationDesc).slice(0, 10))
 
-const topBeanHotspots = computed(() =>
-  slowBeanEvents.value
+const topPhases = computed(() =>
+  props.nodes
+    .map(({ data }) => ({
+      id: data.id,
+      name: data.name,
+      duration: data.summary,
+      share: share(data.summary),
+    }))
+    .sort(byDurationDesc)
+    .slice(0, 5),
+)
+
+type BeanRow = { id: number; bean: string; step: string; duration: number }
+
+const topBeans = computed<BeanRow[]>(() =>
+  [...slowBeanEvents.value]
+    .sort(byDurationDesc)
+    .slice(0, 10)
     .map((event) => ({
       id: event.id,
-      formattedStep: formatBeanStep(event.name),
-      beanName: event.tags.find((tag) => tag.key === 'beanName')?.value,
+      bean: event.tags.find((tag) => tag.key === 'beanName')?.value ?? 'Unnamed bean',
+      step: event.name.replace('spring.beans.', ''),
       duration: event.duration,
-    }))
-    .sort((a, b) => b.duration - a.duration)
-    .slice(0, 10),
+    })),
 )
 
-const parseClassCount = computed(() =>
-  getMaxTagValueForStep('spring.context.config-classes.parse', 'classCount'),
-)
-
-const enhanceClassCount = computed(() =>
-  getMaxTagValueForStep('spring.context.config-classes.enhance', 'classCount'),
-)
+const stats = computed(() => [
+  { label: 'Total Duration', value: formatMs(props.totalDuration) },
+  {
+    label: 'Startup Steps',
+    value: props.events.length,
+    hint: `${formatMs(props.events.length ? props.totalDuration / props.events.length : 0)} avg per step`,
+  },
+  {
+    label: 'Config Parse',
+    value: parseClassCount.value ?? '—',
+    hint: 'Configuration classes processed.',
+  },
+  {
+    label: 'Config Enhance',
+    value: enhanceClassCount.value ?? '—',
+    hint: 'Classes proxied via CGLIB.',
+  },
+  {
+    label: 'Bean Instantiations',
+    value: beanEvents.value.length,
+    hint: `${slowBeanEvents.value.length} ≥ ${BEAN_THRESHOLD_MS} ms`,
+  },
+])
 
 const insights = computed(() => {
-  const list: string[] = []
-  const topPhase = topPhases.value[0]
-  if (topPhase) {
-    list.push(`${topPhase.name} consumes ${formatPercent(topPhase.share)} of startup time.`)
-  }
-  const slowest = topSteps.value[0]
-  if (slowest) {
-    list.push(`${slowest.name} lasts ${formatMs(slowest.duration)} (self time).`)
-  }
-  if ((parseClassCount.value ?? 0) > 0) {
-    list.push(`Configuration parsing processed ${parseClassCount.value} classes.`)
-  }
-  if ((enhanceClassCount.value ?? 0) > 0) {
-    list.push(`CGLIB enhancement proxied ${enhanceClassCount.value} classes.`)
-  }
-  if (slowBeanCount.value > 0) {
-    list.push(`${slowBeanCount.value} bean instantiations exceed ${beanThreshold} ms.`)
-  }
-  return list
+  const [topPhase] = topPhases.value
+  const [slowest] = topSteps.value
+  return [
+    topPhase && `${topPhase.name} consumes ${formatPercent(topPhase.share)} of startup time.`,
+    slowest && `${slowest.name} lasts ${formatMs(slowest.duration)} (self time).`,
+    parseClassCount.value && `Configuration parsing processed ${parseClassCount.value} classes.`,
+    enhanceClassCount.value && `CGLIB enhancement proxied ${enhanceClassCount.value} classes.`,
+    slowBeanEvents.value.length &&
+      `${slowBeanEvents.value.length} bean instantiations exceed ${BEAN_THRESHOLD_MS} ms.`,
+  ].filter((insight): insight is string => Boolean(insight))
 })
 
-const formatMs = (value: number) =>
-  `${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} ms`
+const idColumn = {
+  accessorKey: 'id',
+  header: 'Id',
+  meta: { class: { th: 'w-16', td: 'font-mono text-xs text-muted' } },
+} as const
 
-const formatPercent = (value: number) => {
-  if (!Number.isFinite(value)) {
-    return '0%'
-  }
-  return new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 }).format(
-    value,
-  )
-}
+const durationColumns = <T extends { duration: number }>(): TableColumn<T>[] => [
+  {
+    accessorKey: 'duration',
+    header: 'Duration',
+    cell: ({ row }) => formatMs(row.original.duration),
+    meta: { class: { th: 'w-28' } },
+  },
+  {
+    id: 'share',
+    header: 'Share',
+    cell: ({ row }) => formatPercent(share(row.original.duration)),
+    meta: { class: { th: 'w-20 text-right', td: 'text-right' } },
+  },
+]
 
-const formatBarWidth = (share: number) => `${Math.min(100, Math.max(share * 100, 2))}%`
+const stepColumns: TableColumn<Event>[] = [
+  idColumn,
+  { accessorKey: 'name', header: 'Step', meta: { class: { td: 'font-medium text-highlighted' } } },
+  ...durationColumns<Event>(),
+]
 
-const formatBeanStep = (name: string) => name.replace('spring.beans.', '')
+const beanColumns: TableColumn<BeanRow>[] = [
+  idColumn,
+  { accessorKey: 'bean', header: 'Bean', meta: { class: { td: 'font-medium text-highlighted' } } },
+  { accessorKey: 'step', header: 'Step', meta: { class: { th: 'w-1/5' } } },
+  ...durationColumns<BeanRow>(),
+]
 </script>

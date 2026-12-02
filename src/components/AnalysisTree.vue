@@ -1,172 +1,70 @@
 <template>
-  <TreeTable
-    :value="nodes"
-    :expanded-keys="expandedKeys"
-    :indentation="0.4"
-    :resizable-columns="true"
-    :row-hover="true"
-    size="small"
-    table-style="table-layout: fixed; width: 100%;"
-  >
-    <template #header>
-      <div class="flex gap-1">
-        <MultiSelect
-          v-model="toggledColumns"
-          :options="toggleableColumns"
-          option-label="header"
-          placeholder="Select Columns"
-          class="mr-auto"
-          size="small"
-        />
-        <Button
-          v-tooltip.top="'it may take some time'"
-          type="button"
-          icon="pi pi-plus"
-          label="Expand All"
-          size="small"
-          outlined
-          severity="secondary"
-          @click="expandAll"
-        />
-        <Button
-          type="button"
-          icon="pi pi-minus"
-          label="Collapse All"
-          size="small"
-          outlined
-          severity="secondary"
-          @click="collapseAll"
-        />
-      </div>
-    </template>
-    <Column
-      field="id"
-      header="Id"
-      :expander="true"
-      :header-class="columnWidthClasses.id"
-      :body-class="columnWidthClasses.id"
+  <div class="space-y-3">
+    <div class="flex flex-wrap gap-2">
+      <ColumnToggle
+        v-model="columnVisibility"
+        :columns="['parentId', 'name', 'summary', 'duration', 'tags']"
+        class="mr-auto"
+      />
+      <UButton
+        label="Expand All"
+        icon="i-lucide-plus"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        @click="expanded = true"
+      />
+      <UButton
+        label="Collapse All"
+        icon="i-lucide-minus"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        @click="expanded = {}"
+      />
+    </div>
+
+    <UTable
+      v-model:expanded="expanded"
+      v-model:sorting="sorting"
+      v-model:column-visibility="columnVisibility"
+      :data="nodes"
+      :columns="columns"
+      :get-row-id="(node: DataNode) => node.key"
+      :get-sub-rows="(node: DataNode) => node.children"
+      :ui="eventTableUi"
     />
-    <Column
-      v-if="isColumnToggled('ParentId')"
-      field="parentId"
-      header="PId"
-      :header-class="columnWidthClasses.parentId"
-      :body-class="columnWidthClasses.parentId"
-    />
-    <Column
-      v-if="isColumnToggled('Step')"
-      field="name"
-      header="Step"
-      :header-class="columnWidthClasses.step"
-      :body-class="columnWidthClasses.step"
-    >
-      <template #body="slotProps">
-        <span
-          :class="[
-            'block',
-            'w-full',
-            'overflow-clip',
-            'text-ellipsis',
-            'truncate',
-            'hover:break-all',
-            'hover:overflow-visible',
-            'hover:whitespace-normal',
-          ]"
-        >
-          {{ slotProps.node.data.name }}
-        </span>
-      </template>
-    </Column>
-    <Column
-      v-if="isColumnToggled('Duration')"
-      field="summary"
-      header="Dur"
-      :header-class="columnWidthClasses.duration"
-      :body-class="columnWidthClasses.duration"
-    >
-      <template #body="slotProps">
-        <span>{{
-          slotProps.node.data.summary.toLocaleString(undefined, { maximumFractionDigits: 3 })
-        }}</span>
-      </template>
-    </Column>
-    <Column
-      v-if="isColumnToggled('Self')"
-      field="duration"
-      header="Self"
-      :header-class="columnWidthClasses.self"
-      :body-class="columnWidthClasses.self"
-    >
-      <template #body="slotProps">
-        <span>{{
-          slotProps.node.data.duration.toLocaleString(undefined, { maximumFractionDigits: 3 })
-        }}</span>
-      </template>
-    </Column>
-    <Column
-      v-if="isColumnToggled('Tags')"
-      field="tags"
-      header="Tags"
-      :header-class="columnWidthClasses.tags"
-      :body-class="columnWidthClasses.tags"
-    >
-      <template #body="slotProps">
-        <TagsTable
-          v-if="slotProps.node.data.tags"
-          :tags="slotProps.node.data.tags"
-        />
-      </template>
-    </Column>
-  </TreeTable>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import Button from 'primevue/button'
-import Column from 'primevue/column'
+import type { ExpandedState, SortingState, VisibilityState } from '@tanstack/vue-table'
+import { eventColumns, eventTableUi } from '@/components/events/columns'
+import { h, ref, watch } from 'vue'
+import ColumnToggle from '@/components/events/ColumnToggle.vue'
 import type DataNode from '@/model/DataNode'
-import type Event from '@/model/Event'
-import MultiSelect from 'primevue/multiselect'
-import TagsTable from '@/components/TagsTable.vue'
-import TreeTable from 'primevue/treetable'
-import { columnWidthClasses } from '@/constants/columnWidths'
+import type { TableColumn } from '@nuxt/ui'
+import TreeToggle from '@/components/events/TreeToggle.vue'
 
-const props = defineProps<{
-  nodes: DataNode[]
-  events: Event[]
-}>()
+const props = defineProps<{ nodes: DataNode[] }>()
 
-const nodes = computed(() => props.nodes)
-const events = computed(() => props.events)
+const expanded = ref<ExpandedState>({})
+const sorting = ref<SortingState>([])
+const columnVisibility = ref<VisibilityState>({ parentId: false })
 
-const expandedKeys = ref({} as Record<string, boolean>)
+const [idColumn, ...otherColumns] = eventColumns<DataNode>((node) => node.data)
 
-const toggleableColumns = [
-  { header: 'ParentId' },
-  { header: 'Step' },
-  { header: 'Duration' },
-  { header: 'Self' },
-  { header: 'Tags' },
+const columns: TableColumn<DataNode>[] = [
+  {
+    ...idColumn!,
+    cell: ({ row }) => h(TreeToggle, { row }),
+    meta: { class: { th: 'w-[10%]' } },
+  },
+  ...otherColumns,
 ]
-
-const toggledColumns = ref(toggleableColumns.filter((item) => item.header !== 'ParentId'))
-
-const isColumnToggled = (name: string) => {
-  return toggledColumns.value.find((item) => item.header === name) !== undefined
-}
-
-const expandAll = () => {
-  events.value.forEach((item) => (expandedKeys.value[item.id] = true))
-}
-
-const collapseAll = () => {
-  expandedKeys.value = {}
-}
 
 watch(
   () => props.nodes,
-  () => {
-    collapseAll()
-  },
+  () => (expanded.value = {}),
 )
 </script>
