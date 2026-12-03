@@ -1,7 +1,7 @@
 // Serves dist-pages like GitHub Pages: under the project path, directory index files, a 301 for
 // a missing trailing slash and a real 404 otherwise (no single-page-app fallback). Test use only:
 // it listens on loopback and never serves files outside dist-pages.
-import { join, extname, resolve, sep } from 'node:path'
+import { extname, join, resolve, sep } from 'node:path'
 import { readFile, stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'

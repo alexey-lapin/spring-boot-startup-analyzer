@@ -10,7 +10,7 @@ export default defineConfigWithVueTs(
     files: ['**/*.{ts,mts,tsx,vue}'],
   },
 
-  globalIgnores(['**/dist/**', '**/coverage/**', 'test-results/**', 'playwright-report/**']),
+  globalIgnores(['**/dist/**', '**/dist-pages/**', '.vite-ssg-temp/**', '**/coverage/**', 'test-results/**', 'playwright-report/**']),
 
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
