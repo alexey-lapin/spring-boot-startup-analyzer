@@ -65,6 +65,9 @@ docker run -d --name sbsa -p 8080:80 \
   ghcr.io/alexey-lapin/spring-boot-startup-analyzer:latest
 ```
 
+The image serves `/` and `/usage/` (also `/usage`) as prerendered pages. Any other path returns
+404; earlier images answered every path with the app.
+
 To keep a public self-hosted copy out of search results, have the reverse proxy add
 `X-Robots-Tag: noindex`. Use access control for internal deployments.
 

@@ -33,12 +33,31 @@ test.describe('without JavaScript', () => {
 })
 
 for (const route of pages) {
-  test(`/${route.path} keeps its content after hydration`, async ({ page }) => {
-    const errors: string[] = []
-    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  test(`/${route.path} hydrates the prerendered page in place`, async ({ page }) => {
+    const problems: string[] = []
+    page.on('console', (message) => {
+      if (['error', 'warning'].includes(message.type())) problems.push(message.text())
+    })
+    // Keep the prerendered h1 as the parser inserts it, before the app's module runs.
+    await page.addInitScript(() => {
+      new MutationObserver((_, observer) => {
+        const h1 = document.querySelector('h1')
+        if (!h1) return
+        Object.assign(window, { prerenderedH1: h1 })
+        observer.disconnect()
+      }).observe(document, { childList: true, subtree: true })
+    })
     await page.goto(route.path)
+    await page.waitForFunction(() => '__vue_app__' in document.querySelector('#app')!)
     await expectPage(page, route)
-    expect(errors).toEqual([])
+    // Hydration adopts the existing nodes; a client-side render would replace them.
+    expect(
+      await page.evaluate(() => {
+        const { prerenderedH1 } = window as unknown as { prerenderedH1?: Element }
+        return !!prerenderedH1 && prerenderedH1 === document.querySelector('h1')
+      }),
+    ).toBe(true)
+    expect(problems).toEqual([])
   })
 
   test(`/${route.path}index.html is the same page`, async ({ page }) => {

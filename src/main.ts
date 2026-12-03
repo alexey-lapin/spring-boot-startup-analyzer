@@ -16,6 +16,12 @@ if (!import.meta.env.SSR && location.pathname.endsWith('/index.html')) {
   history.replaceState(null, '', location.href.replace(/index\.html(?=[?#]|$)/, ''))
 }
 
-export const createApp = ViteSSG(App, { routes, base: import.meta.env.BASE_URL }, ({ app }) => {
-  app.use(createPinia()).use(ui)
-})
+export const createApp = ViteSSG(
+  App,
+  { routes, base: import.meta.env.BASE_URL },
+  ({ app }) => {
+    app.use(createPinia()).use(ui)
+  },
+  // Production pages are prerendered: hydrate them in place. The dev server has no HTML to adopt.
+  { hydration: import.meta.env.PROD },
+)
