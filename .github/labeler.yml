@@ -1,10 +1,16 @@
+# One label per PR from its branch prefix; .github/release.yml sorts release notes by label.
 enhancement:
-  - head-branch: ['^feature']
+  - head-branch: ['^feat', '^feature']
 
 bug:
   - head-branch: ['^fix', '^bug', '^hotfix']
 
+chore:
+  - head-branch: ['^chore', '^ci', '^build', '^refactor', '^deps', '^renovate']
+
+# docs/ branches, or PRs that change nothing but documentation.
 docs:
-  - changed-files:
-    - any-glob-to-any-file: '**/*.md'
-    - any-glob-to-any-file: 'docs/**'
+  - any:
+      - head-branch: ['^docs']
+      - changed-files:
+          - any-glob-to-all-files: ['**/*.md', 'docs/**']
