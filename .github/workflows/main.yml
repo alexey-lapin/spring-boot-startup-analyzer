@@ -30,9 +30,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
-      - run: npm run build
+      - run: npm run build && node scripts/check-build.mjs docker
       - run: npm run test:unit -- --run
-      - run: npm run build:pages && node scripts/check-pages.mjs
+      - run: npm run build:pages && node scripts/check-build.mjs pages
 
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
@@ -61,7 +61,7 @@ jobs:
       - name: Prerender for GitHub Pages
         run: npm run build:pages
 
-      - run: node scripts/check-pages.mjs
+      - run: node scripts/check-build.mjs pages
 
       - uses: actions/upload-pages-artifact@v5
         with:

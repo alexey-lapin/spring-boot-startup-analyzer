@@ -1,14 +1,14 @@
-// Serves dist-pages like GitHub Pages: under the project path, directory index files, a 301 for
-// a missing trailing slash and a real 404 otherwise (no single-page-app fallback). Test use only:
-// it listens on loopback and never serves files outside dist-pages.
+// Serves a build like a static host: under a path prefix, directory index files, a 301 for a
+// missing trailing slash and a real 404 otherwise (no single-page-app fallback). Test use only:
+// it listens on loopback and never serves files outside the build folder.
+// Usage: node scripts/serve-static.mjs <build folder> <path prefix> <port>
 import { extname, join, resolve, sep } from 'node:path'
 import { readFile, stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 
-const prefix = '/spring-boot-startup-analyzer/'
-const root = fileURLToPath(new URL('../dist-pages', import.meta.url))
-const port = Number(process.env.PORT ?? 4319)
+const [folder = 'dist', prefix = '/', port = '4317'] = process.argv.slice(2)
+const root = fileURLToPath(new URL(`../${folder}`, import.meta.url))
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -45,4 +45,4 @@ const handle = async (req, res) => {
 
 createServer((req, res) =>
   handle(req, res).catch(() => res.headersSent || res.writeHead(400).end('Bad request')),
-).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}${prefix}`))
+).listen(Number(port), '127.0.0.1', () => console.log(`http://127.0.0.1:${port}${prefix}`))

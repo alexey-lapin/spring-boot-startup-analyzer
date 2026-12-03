@@ -1,5 +1,5 @@
 import { URL, fileURLToPath } from 'node:url'
-import { copyFile, writeFile } from 'node:fs/promises'
+import { copyFile, rm, writeFile } from 'node:fs/promises'
 import { defineConfig, loadEnv } from 'vite'
 import type { Plugin } from 'vite'
 import ui from '@nuxt/ui/vite'
@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => {
   if (mode === 'pages' && !env.VITE_APP_SITE_URL?.endsWith(base)) {
     throw new Error(`The pages build needs VITE_APP_SITE_URL ending in the base ${base}`)
   }
+
+  const outDir = mode === 'pages' ? 'dist-pages' : 'dist'
 
   return {
     base,
@@ -32,41 +34,42 @@ export default defineConfig(({ mode }) => {
         // Generate theme CSS only for the components the app actually renders.
         experimental: { componentDetection: true },
       }),
-      mode === 'pages' && githubPages(),
+      colorModeBeforePaint(),
     ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
-    // The Pages build gets its own folder so it never mixes with the Docker/SPA build.
-    build: { outDir: mode === 'pages' ? 'dist-pages' : 'dist' },
-    // Used by `vite-ssg build` (npm run build:pages) only.
+    // The Pages build gets its own folder so it never mixes with the Docker build.
+    build: { outDir },
+    // `vite-ssg build` prerenders every route to <route>/index.html, in both builds.
     ssgOptions: {
-      entry: 'src/main.pages.ts',
       dirStyle: 'nested',
-      onFinished: () => writePagesExtras(env.VITE_APP_SITE_URL!),
+      onFinished: async () => {
+        // vite-ssg's render manifest is build input only: never publish it.
+        await rm(new URL(`./${outDir}/.vite`, import.meta.url), { recursive: true, force: true })
+        if (mode === 'pages') await writePagesExtras(env.VITE_APP_SITE_URL!)
+      },
     },
   }
 })
 
-/** GitHub Pages build: hydrate the prerendered pages and apply the color mode before first paint. */
-const githubPages = (): Plugin => ({
-  name: 'github-pages',
-  transformIndexHtml: {
-    order: 'pre',
-    handler: (html) =>
-      html.replace('/src/main.ts', '/src/main.pages.ts').replace(
-        '</head>',
-        // Mirrors VueUse useDark (Nuxt UI color mode): stored choice, else the system preference.
-        `<script>(() => {
+/** Prerendered pages paint immediately: apply the color mode before that first paint. */
+const colorModeBeforePaint = (): Plugin => ({
+  name: 'color-mode-before-paint',
+  transformIndexHtml: () => [
+    {
+      tag: 'script',
+      injectTo: 'head',
+      // Mirrors VueUse useDark (Nuxt UI color mode): stored choice, else the system preference.
+      children: `(() => {
   const mode = localStorage.getItem('vueuse-color-scheme') || 'auto'
   const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.classList.toggle('dark', dark)
-})()</script>
-</head>`,
-      ),
-  },
+})()`,
+    },
+  ],
 })
 
 /** Files only the public site needs: sitemap, llms.txt and the social card image. */
