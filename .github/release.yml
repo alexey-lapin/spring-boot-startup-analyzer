@@ -4,7 +4,11 @@ changelog:
       - wontfix
       - invalid
       - duplicate
+  # A PR is listed once, under the first category whose labels it has.
   categories:
+    - title: ⚠️ Breaking Changes
+      labels:
+        - breaking-change
     - title: 🚀 Features
       labels:
         - feature
@@ -17,6 +21,10 @@ changelog:
       labels:
         - documentation
         - docs
+    - title: 🧰 Maintenance
+      labels:
+        - chore
+        - dependencies
     - title: 🔧 Other Changes
       labels:
         - "*"
