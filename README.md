@@ -65,17 +65,22 @@ docker run -d --name sbsa -p 8080:80 \
   ghcr.io/alexey-lapin/spring-boot-startup-analyzer:latest
 ```
 
+The image serves `/` and `/usage/` (also `/usage`) as prerendered pages. Any other path returns
+404; earlier images answered every path with the app.
+
 To keep a public self-hosted copy out of search results, have the reverse proxy add
 `X-Robots-Tag: noindex`. Use access control for internal deployments.
 
 ## For Maintainers
 
-**Two builds:**
-- `npm run build` is the single-page app used by Docker and `npm run dev`.
-- `npm run build:pages` (mode `pages`, `.env.pages`) prerenders `/` and `/usage/` with vite-ssg for
-  GitHub Pages and adds what only the public site needs: canonical URLs, social card
-  (`seo/og-image.png`, source `seo/og-image.html`), structured data, `sitemap.xml` and `llms.txt`.
-  `node scripts/check-pages.mjs` verifies the output.
+**Two builds**, both prerendered with vite-ssg: `/` and `/usage/` are complete HTML documents
+that the app then hydrates. `node scripts/check-build.mjs docker|pages` verifies each output.
+- `npm run build` (`dist/`) is what the Docker image serves. The image builds it with a placeholder
+  base path that the entrypoint replaces with `UI_PUBLIC_PATH` at startup. It has no public-site
+  metadata.
+- `npm run build:pages` (`dist-pages/`, mode `pages`, `.env.pages`) is the GitHub Pages site. It
+  adds what only the public site needs: canonical URLs, social card (`seo/og-image.png`, source
+  `seo/og-image.html`), structured data, `sitemap.xml` and `llms.txt`.
 
 **Deployment & Release:**
 - Every push and pull request runs lint, format check, type-check, build, unit and browser tests.
