@@ -6,7 +6,7 @@
         name="i-lucide-zap"
         class="size-5 text-primary"
       />
-      <span class="hidden sm:inline">Spring Boot Startup</span>
+      <span class="hidden sm:inline">Spring Boot Startup Analyzer</span>
     </template>
 
     <UNavigationMenu :items="items" />
@@ -40,6 +40,6 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 const items: NavigationMenuItem[] = [
   { label: 'Analyzer', icon: 'i-lucide-search', to: '/' },
-  { label: 'Usage', icon: 'i-lucide-book-open', to: '/usage' },
+  { label: 'Usage', icon: 'i-lucide-book-open', to: '/usage/' },
 ]
 </script>

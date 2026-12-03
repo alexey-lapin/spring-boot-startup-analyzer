@@ -38,3 +38,6 @@ __screenshots__/
 # Playwright
 /test-results/
 /playwright-report/
+
+.vite-ssg-temp
+/dist-pages

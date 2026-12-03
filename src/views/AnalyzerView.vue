@@ -10,9 +10,10 @@
       :ui="{ body: 'space-y-6 sm:p-6 lg:flex lg:flex-1 lg:flex-col' }"
     >
       <header>
-        <h1 class="text-2xl font-semibold text-highlighted">Choose how you want to analyze</h1>
+        <h1 class="text-2xl font-semibold text-highlighted">Analyze your Spring Boot startup</h1>
         <p class="text-sm text-muted">
-          Work entirely in the browser—no data ever leaves your machine.
+          Choose how to load <code>/actuator/startup</code> data. Everything runs in your browser—no
+          data ever leaves your machine.
         </p>
       </header>
 
