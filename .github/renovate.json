@@ -15,6 +15,11 @@
       "enabled": false
     },
     {
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "web packages"
+    },
+    {
       "groupName": "vite",
       "matchPackageNames": ["vite", "@vitejs/plugin-vue", "vitest"]
     }
